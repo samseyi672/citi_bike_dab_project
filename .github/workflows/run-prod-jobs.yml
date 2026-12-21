@@ -1,0 +1,32 @@
+name: Run Databricks jobs in PROD
+
+on:
+  workflow_call:
+
+jobs:
+  run-jobs:
+    name: Run all deployed PROD jobs
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install Databricks CLI
+        run: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+
+      - name: Configure Databricks
+        run: |
+          cat <<EOF > ~/.databrickscfg
+          [PROD]
+          host = https://adb-7405616004864364.4.azuredatabricks.net
+          azure_tenant_id = ${{ secrets.AZURE_TENANT_ID }}
+          azure_client_id = ${{ secrets.AZURE_CLIENT_ID }}
+          azure_client_secret = ${{ secrets.AZURE_CLIENT_SECRET }}
+          EOF
+
+      - name: Run Databricks jobs
+        run: |
+          databricks bundle run --target prod --profile PROD citibike_etl_pipeline_nb
+          databricks bundle run --target prod --profile PROD citibike_etl_pipeline_py
+          databricks bundle run --target prod --profile PROD citibike_etl_pipeline_nb_bk
