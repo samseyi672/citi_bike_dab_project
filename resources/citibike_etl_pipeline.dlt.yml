@@ -1,0 +1,39 @@
+# id: b6f4af68-a56e-4294-9795-26d2f7540e30
+# pipeline_type: WORKSPACE
+# name: citibike_etl_pipeline
+# configuration:
+#   catalog: citidev_bike
+# libraries:
+#   - notebook:
+#       path: /Workspace/Users/samseyi672@gmail.com/temp_notebook
+# schema: default
+# continuous: false
+# development: false
+# photon: true
+# edition: ADVANCED
+# channel: CURRENT
+# catalog: citibike_dev
+# serverless: true
+# root_path: /Workspace/Users/samseyi672@gmail.com/citibike_etl_pipeline
+
+resources:
+  pipelines:
+    pipeline_citibike_etl_pipeline:
+      name: citibike_etl_pipeline
+      configuration:
+        catalog: "${var.catalog}"
+      libraries:
+        - notebook:
+            path: ../citibike_etl/dlt/01_bronze/01_bronze_citibike.ipynb
+        - notebook:
+            path: ../citibike_etl/dlt/02_silver/02_silver_citibike.ipynb
+        - notebook:
+            path: ../citibike_etl/dlt/03_gold/03_gold_citibike_daily_ride_summary.ipynb
+        - notebook:
+            path: ../citibike_etl/dlt/03_gold/03_gold_citibike_daily_station_performance.ipynb
+      schema: default
+      photon: true
+      edition: ADVANCED
+      channel: CURRENT
+      catalog: "${var.catalog}"
+      serverless: true

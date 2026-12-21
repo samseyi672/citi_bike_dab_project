@@ -1,0 +1,58 @@
+targets:
+  test:
+    resources:
+      jobs:
+        citibike_etl_pipeline_py: &serverless_job
+          name: citibike_etl_pipeline_py
+          performance_target: STANDARD
+          environments:
+            - environment_key: citibike_env
+              spec:
+                environment_version: "6"
+                dependencies:
+                  - ../dist/*.whl
+          tasks:
+            - task_key: 01_bronze_citibike
+              environment_key: citibike_env
+              spark_python_task:
+                python_file: ../citibike_etl/scripts/01_bronze/01_bronze_citibike.py
+                parameters:
+                  - "{{job.id}}"
+                  - "{{job.run_id}}"
+                  - "{{task.run_id}}"
+                  - "{{job.start_time.iso_datetime}}"
+                  - "${var.catalog}"
+            - task_key: 02_silver_citibike
+              environment_key: citibike_env
+              depends_on:
+                - task_key: 01_bronze_citibike
+              spark_python_task:
+                python_file: ../citibike_etl/scripts/02_silver/02_silver_citibike.py
+                parameters:
+                  - "{{job.id}}"
+                  - "{{job.run_id}}"
+                  - "{{task.run_id}}"
+                  - "{{job.start_time.iso_datetime}}"
+                  - "${var.catalog}"
+            - task_key: 03_gold_citibike_daily_ride_summary
+              environment_key: citibike_env
+              depends_on:
+                - task_key: 02_silver_citibike
+              spark_python_task:
+                python_file: ../citibike_etl/scripts/03_gold/03_gold_citibike_daily_ride_summary.py
+                parameters:
+                  - "${var.catalog}"
+            - task_key: 03_gold_citibike_daily_station_performance
+              environment_key: citibike_env
+              depends_on:
+                - task_key: 02_silver_citibike
+              spark_python_task:
+                python_file: ../citibike_etl/scripts/03_gold/03_gold_citibike_daily_station_performance.py
+                parameters:
+                  - "${var.catalog}"
+          queue:
+            enabled: true
+  prod:
+    resources:
+      jobs:
+        citibike_etl_pipeline_py: *serverless_job

@@ -1,0 +1,47 @@
+targets:
+  test:
+    resources:
+      jobs:
+        citibike_etl_pipeline_nb_bk: &serverless_job
+          name: citibike_etl_pipeline_nb_bk
+          performance_target: STANDARD
+          environments:
+            - environment_key: citibike_env
+              spec:
+                environment_version: "6"
+                dependencies:
+                  - ../dist/*.whl
+          tasks:
+            - task_key: 01_bornze_citibike_bk
+              notebook_task:
+                notebook_path: ../citibike_etl/notebooks/01_bronze/01_bronze_citibike.ipynb
+                base_parameters: ${var.notebook_base_parameters}
+                source: WORKSPACE
+            - task_key: 02_silver_citibike_bk
+              depends_on:
+                - task_key: 01_bornze_citibike_bk
+              notebook_task:
+                notebook_path: ../citibike_etl/notebooks/02_silver/02_silver_citibike.ipynb
+                base_parameters: ${var.notebook_base_parameters}
+                source: WORKSPACE
+              environment_key: citibike_env
+            - task_key: 03_gold_citibike_daily_ride_summary_bk
+              depends_on:
+                - task_key: 02_silver_citibike_bk
+              notebook_task:
+                notebook_path: ../citibike_etl/notebooks/03_gold/03_gold_citibike_daily_ride_summary.ipynb
+                base_parameters: ${var.notebook_base_parameters}
+                source: WORKSPACE
+            - task_key: 03_gold_citibike_daily_station_performance_bk
+              depends_on:
+                - task_key: 02_silver_citibike_bk
+              notebook_task:
+                notebook_path: ../citibike_etl/notebooks/03_gold/03_gold_citibike_daily_station_performance.ipynb
+                base_parameters: ${var.notebook_base_parameters}
+                source: WORKSPACE
+          queue:
+            enabled: true
+  prod:
+    resources:
+      jobs:
+        citibike_etl_pipeline_nb_bk: *serverless_job

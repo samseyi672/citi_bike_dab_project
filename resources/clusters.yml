@@ -1,0 +1,9 @@
+variables:
+  notebook_base_parameters:
+    type: complex
+    default:
+      pipeline_id: "{{job.id}}"
+      run_id: "{{job.run_id}}"
+      task_id: "{{task.run_id}}"
+      processed_timestamp: "{{job.start_time.iso_datetime}}"
+      catalog: "${var.catalog}"
