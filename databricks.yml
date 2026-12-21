@@ -187,8 +187,11 @@ targets:
     #   catalog: databricks-asset-bundles
     #   schema: prod
     permissions:
-      - user_name: samseyi672@gmail.com
+      - service_principal_name: 0de825d5-fefb-4e99-ac82-6c7702fccfb6 # authenticating with service principal for deployment
+      # - user_name: samseyi672@gmail.com
         level: CAN_MANAGE
+    run_as:
+      service_principal_name: 0de825d5-fefb-4e99-ac82-6c7702fccfb6
 
   prod:
     mode: production
@@ -206,8 +209,11 @@ targets:
     #   catalog: databricks-asset-bundles
     #   schema: prod
     permissions:
-      - user_name: samseyi672@gmail.com
+      - service_principal_name: b3a25ea3-ec1d-4494-97da-b79ecf39d252
+      # - user_name: samseyi672@gmail.com
         level: CAN_MANAGE
+    run_as:
+      service_principal_name: b3a25ea3-ec1d-4494-97da-b79ecf39d252
 
   # prod:
   #   mode: production
