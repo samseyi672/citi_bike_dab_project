@@ -9,7 +9,7 @@ import datetime
 from src.utils.datetime_utils import timestamp_to_date_col
 from pyspark.sql import SparkSession
 
-# pytest tests/test_datetime_utils.py
+# pytest tests/test_datetime_utils.py to test the files
 # pytest tests/test_citibike_utils.py
 # pytest tests/test_datetime_utils.py::test_timestamp_to_date_col
 # pytest --cov=src --cov-report=term-missing
